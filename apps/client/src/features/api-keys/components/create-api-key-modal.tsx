@@ -47,10 +47,10 @@ export default function CreateApiKeyModal({
     },
   });
 
-  function close() {
+  // The window empties only once it is gone, so it never flashes the form.
+  function clear() {
     setToken(null);
     form.reset();
-    onClose();
   }
 
   async function submit(values: FormValues) {
@@ -65,7 +65,8 @@ export default function CreateApiKeyModal({
   return (
     <Modal
       opened={opened}
-      onClose={close}
+      onClose={onClose}
+      onExitTransitionEnd={clear}
       title={token ? T.createdTitle : T.create}
       centered
     >
@@ -77,7 +78,7 @@ export default function CreateApiKeyModal({
           <Code
             block
             data-testid="api-key-token"
-            style={{ wordBreak: "break-all" }}
+            style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}
           >
             {token}
           </Code>
@@ -89,7 +90,7 @@ export default function CreateApiKeyModal({
                 </Button>
               )}
             </CopyButton>
-            <Button onClick={close}>{T.done}</Button>
+            <Button onClick={onClose}>{T.done}</Button>
           </Group>
         </Stack>
       ) : (
@@ -125,7 +126,7 @@ export default function CreateApiKeyModal({
               {...form.getInputProps("days")}
             />
             <Group justify="flex-end">
-              <Button variant="default" onClick={close}>
+              <Button variant="default" onClick={onClose}>
                 {T.cancel}
               </Button>
               <Button type="submit" loading={create.isPending}>

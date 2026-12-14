@@ -49,7 +49,9 @@ export default function ApiKeys() {
             <Text size="sm" c="dimmed">
               {T.intro}
             </Text>
-            <Button onClick={() => setCreating(true)}>{T.create}</Button>
+            <Button onClick={() => setCreating(true)} style={{ flexShrink: 0 }}>
+              {T.create}
+            </Button>
           </Group>
 
           {keys?.length === 0 && <Text>{T.empty}</Text>}

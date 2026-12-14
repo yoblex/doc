@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import Backend from "i18next-http-backend";
 import { LANGUAGE_OPTIONS } from "@/lib/constants.ts";
+import { appNamePostProcessor } from "@/features/brand/app-name.ts";
 
 // public pages served by the server carry the workspace language in <html lang>
 const serverLanguage = LANGUAGE_OPTIONS.some(
@@ -17,6 +18,7 @@ i18n
   .use(Backend)
   // pass the i18n instance to react-i18next.
   .use(initReactI18next)
+  .use(appNamePostProcessor)
   // init i18next
   // for all options read: https://www.i18next.com/overview/configuration-options
   .init({
@@ -24,6 +26,7 @@ i18n
     fallbackLng: "en-US",
     debug: false,
     load: 'currentOnly',
+    postProcess: ["appName"],
 
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default

@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/features/brand/app-name.ts";
 import bytes from "bytes";
 import { castToBoolean } from "@/lib/utils.tsx";
 import { AvatarIconType } from "@/features/attachments/types/attachment.types.ts";
@@ -10,7 +11,7 @@ declare global {
 }
 
 export function getAppName(): string {
-  return "Docmost";
+  return APP_NAME;
 }
 
 export function getAppUrl(): string {

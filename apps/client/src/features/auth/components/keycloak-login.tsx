@@ -3,6 +3,7 @@ import { Alert, Anchor, Button, Divider, Stack } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { getRedirectParam } from "@/lib/app-route.ts";
 import useCurrentUser from "@/features/user/hooks/use-current-user.ts";
+import { APP_NAME } from "@/features/brand/app-name.ts";
 import {
   KEYCLOAK_API as API,
   useKeycloakConfig,
@@ -20,10 +21,9 @@ const FAILURE_MESSAGES: Record<string, string> = {
   "no-email": "В учётке нет подтверждённой почты. Обратитесь к администратору.",
   "no-group":
     "У учётки нет доступа к документации: она не входит ни в одну группу Keycloak с доступом. Обратитесь к администратору.",
-  disabled: "Пользователь отключён в Docmost. Обратитесь к администратору.",
-  "account-taken":
-    "Пользователь Docmost с этой почтой привязан к другой учётке Keycloak. Обратитесь к администратору.",
-  internal: "Ошибка на сервере Docmost, подробности в его журнале.",
+  disabled: `Пользователь отключён в ${APP_NAME}. Обратитесь к администратору.`,
+  "account-taken": `Пользователь ${APP_NAME} с этой почтой привязан к другой учётке Keycloak. Обратитесь к администратору.`,
+  internal: `Ошибка на сервере ${APP_NAME}, подробности в его журнале.`,
 };
 
 // A failed automatic trip to Keycloak must not turn into a redirect loop.

@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import { DocumentTitle } from "./document-title.tsx";
+import { getAppName } from "@/lib/config.ts";
 
 const renderTitle = (ui: React.ReactNode) =>
   render(<HelmetProvider>{ui}</HelmetProvider>);
@@ -13,7 +14,7 @@ describe("DocumentTitle", () => {
 
   it("appends the app name", () => {
     renderTitle(<DocumentTitle title="Home" />);
-    expect(document.title).toBe("Home - Docmost");
+    expect(document.title).toBe(`Home - ${getAppName()}`);
   });
 
   it("omits the app name when asked", () => {
@@ -23,7 +24,7 @@ describe("DocumentTitle", () => {
 
   it("falls back to the app name without a title", () => {
     renderTitle(<DocumentTitle />);
-    expect(document.title).toBe("Docmost");
+    expect(document.title).toBe(getAppName());
   });
 
   it("never renders an empty title", () => {

@@ -4,7 +4,9 @@
 
 Свои модули продукта:
 
-- вход через Keycloak - `apps/server/src/integrations/keycloak-login/README.md`.
+- вход через Keycloak - `apps/server/src/integrations/keycloak-login/README.md`;
+- ключи API - `apps/server/src/integrations/api-keys/README.md`;
+- имя продукта в интерфейсе - «Doc» (`apps/client/src/features/brand/app-name.ts`): шапка, страница входа, заголовок вкладки, имя приложения; слово «Docmost» в переводах на всех языках меняет обработчик i18n при показе, файлы переводов не правятся. Имя выпускающего в токенах сервера, письма и адреса `docmost.com` остаются прежними.
 
 Проверки, которых нет у Docmost, - в этой папке:
 

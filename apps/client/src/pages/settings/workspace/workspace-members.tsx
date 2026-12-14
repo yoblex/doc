@@ -75,7 +75,7 @@ export default function WorkspaceMembers() {
 
       <Space h="lg" />
 
-      {segmentValue === "invites" ? (
+      {segmentValue === "invites" && !keycloakAccounts ? (
         <WorkspaceInvitesTable />
       ) : (
         <WorkspaceMembersTable />

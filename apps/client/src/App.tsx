@@ -9,6 +9,7 @@ import { isCloud } from "@/lib/config.ts";
 import { lazyWithPrefetch, prefetchLazyComponents } from "@/lib/lazy-prefetch.ts";
 import { useTranslation } from "react-i18next";
 import { useTrackOrigin } from "@/hooks/use-track-origin";
+import KeycloakClosedPage from "@/features/auth/components/keycloak-closed-page.tsx";
 
 
 const SetupWorkspace = lazyWithPrefetch(() => import("@/pages/auth/setup-workspace.tsx"));
@@ -84,9 +85,9 @@ export default function App() {
 
         <Route element={<WorkspaceLocaleLayout />}>
           <Route path={"/login"} element={<LoginPage />} />
-          <Route path={"/invites/:invitationId"} element={<InviteSignup />} />
-          <Route path={"/forgot-password"} element={<ForgotPassword />} />
-          <Route path={"/password-reset"} element={<PasswordReset />} />
+          <Route path={"/invites/:invitationId"} element={<KeycloakClosedPage><InviteSignup /></KeycloakClosedPage>} />
+          <Route path={"/forgot-password"} element={<KeycloakClosedPage><ForgotPassword /></KeycloakClosedPage>} />
+          <Route path={"/password-reset"} element={<KeycloakClosedPage><PasswordReset /></KeycloakClosedPage>} />
 
           <Route element={<ShareLayout />}>
             <Route

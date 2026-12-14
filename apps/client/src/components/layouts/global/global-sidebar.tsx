@@ -27,6 +27,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { WorkspaceInviteForm } from "@/features/workspace/components/members/components/workspace-invite-form";
 import { CustomAvatar } from "@/components/ui/custom-avatar";
 import { AvatarIconType } from "@/features/attachments/types/attachment.types";
+import { useKeycloakAccounts } from "@/features/auth/hooks/use-keycloak-login.ts";
 
 export default function GlobalSidebar() {
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ export default function GlobalSidebar() {
   const [active, setActive] = useState(location.pathname);
   const [mobileSidebarOpened] = useAtom(mobileSidebarAtom);
   const toggleMobileSidebar = useToggleSidebar(mobileSidebarAtom);
+  const keycloakAccounts = useKeycloakAccounts();
   const mainNavItems = [
     { label: "Home", icon: IconHome, path: "/home" },
     {
@@ -151,6 +153,7 @@ export default function GlobalSidebar() {
       </ScrollArea>
 
       <div className={classes.bottomSection}>
+        {!keycloakAccounts && (
         <UnstyledButton
           className={classes.link}
           onClick={openInvite}
@@ -158,6 +161,7 @@ export default function GlobalSidebar() {
           <IconUserPlus className={classes.linkIcon} stroke={2} />
           <span>{t("Invite People")}</span>
         </UnstyledButton>
+        )}
         <Link
           className={classes.link}
           data-active={active.startsWith("/settings") || undefined}

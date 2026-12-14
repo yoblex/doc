@@ -181,7 +181,7 @@ export class SearchController {
       workspaceId: string;
       publicPageIds?: string[];
     },
-  ): Promise<never> {
+  ): ReturnType<SearchService['searchPage']> {
     throw new BadRequestException('Typesense search is not part of this build');
   }
 }

@@ -35,6 +35,7 @@ import { EncryptionModule } from './integrations/encryption/encryption.module';
 import { KeycloakLoginModule } from './integrations/keycloak-login/keycloak-login.module';
 import { ApiKeysModule } from './integrations/api-keys/api-keys.module';
 import { ForgejoModule } from './integrations/forgejo/forgejo.module';
+import { UnconfiguredIntegrationsModule } from './integrations/unconfigured-integrations/unconfigured-integrations.module';
 
 @Module({
   imports: [
@@ -96,6 +97,7 @@ import { ForgejoModule } from './integrations/forgejo/forgejo.module';
     KeycloakLoginModule,
     ApiKeysModule,
     ForgejoModule,
+    UnconfiguredIntegrationsModule,
   ],
   controllers: [AppController],
   providers: [

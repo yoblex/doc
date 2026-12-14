@@ -32,9 +32,11 @@ export class ApiKeyRepo {
     workspaceId: string;
     expiresAt: Date;
   }): Promise<ApiKeyRow> {
+    // The driver writes the array as JSON; a string would be stored as a
+    // JSON string, not as a list of scopes.
     return this.db
       .insertInto('apiKeys')
-      .values({ ...key, scopes: JSON.stringify(key.scopes) })
+      .values({ ...key, scopes: key.scopes })
       .returning([
         'id',
         'name',

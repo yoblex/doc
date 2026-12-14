@@ -4,29 +4,23 @@ import { ActionIcon, Menu, Tooltip } from "@mantine/core";
 import {
   IconAppWindow,
   IconCalendar,
-  IconCalendarMonth,
   IconCaretRightFilled,
   IconChevronDown,
   IconClockHour3,
   IconCursorText,
-  IconForms,
   IconInfoCircle,
-  IconLayoutKanban,
   IconLayoutNavbar,
   IconMath,
   IconMathFunction,
   IconRotate2,
   IconSitemap,
   IconSuperscript,
-  IconTable,
   IconTag,
   IconTags,
-  IconVariable,
 } from "@tabler/icons-react";
 import IconExcalidraw from "@/components/icons/icon-excalidraw";
 import IconMermaid from "@/components/icons/icon-mermaid";
 import IconDrawio from "@/components/icons/icon-drawio";
-import { IconChartGantt } from "@/components/icons/icon-chart-gantt";
 import {
   AirtableIcon,
   FigmaIcon,
@@ -39,12 +33,6 @@ import {
   YoutubeIcon,
 } from "@/components/icons";
 import { useTranslation } from "react-i18next";
-import { insertBaseEmbedBlock } from "@/features/editor/components/base-embed/insert-base-embed";
-import { useHasFeature } from "@/ee/hooks/use-feature";
-import { Feature } from "@/ee/features";
-import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
-import { UpgradeBadge } from "@/ee/components/upgrade-badge";
-import { isBetaBaseForms } from "@/lib/config.ts";
 import { canInsertAtSelection } from "../fixed-toolbar.utils";
 
 interface Props {
@@ -88,10 +76,6 @@ function MoreInsertsMenuItems({
   templateMode?: boolean;
 }) {
   const { t } = useTranslation();
-  const hasBases = useHasFeature(Feature.BASES);
-  const hasTimelineFeature = useHasFeature(Feature.BASE_TIMELINE);
-  const hasTimeline = hasBases && hasTimelineFeature;
-  const upgradeLabel = useUpgradeLabel();
 
   const canInsert = (typeName: string) =>
     canInsertAtSelection(editor.state, typeName);
@@ -176,92 +160,6 @@ function MoreInsertsMenuItems({
         >
           {t("Synced block")}
         </Menu.Item>
-      )}
-      {!templateMode && (
-        <Tooltip label={upgradeLabel} disabled={hasBases} position="right">
-          <Menu.Item
-            leftSection={<IconTable size={16} />}
-            aria-disabled={!hasBases}
-            disabled={hasBases && !canInsert("base")}
-            closeMenuOnClick={hasBases}
-            style={{ opacity: hasBases ? undefined : 0.7 }}
-            rightSection={!hasBases && <UpgradeBadge />}
-            onClick={() => {
-              if (hasBases) insertBaseEmbedBlock(editor);
-            }}
-          >
-            {t("Base (Inline)")}
-          </Menu.Item>
-        </Tooltip>
-      )}
-      {!templateMode && (
-        <Tooltip label={upgradeLabel} disabled={hasBases} position="right">
-          <Menu.Item
-            leftSection={<IconLayoutKanban size={16} />}
-            aria-disabled={!hasBases}
-            disabled={hasBases && !canInsert("base")}
-            closeMenuOnClick={hasBases}
-            style={{ opacity: hasBases ? undefined : 0.7 }}
-            rightSection={!hasBases && <UpgradeBadge />}
-            onClick={() => {
-              if (hasBases) insertBaseEmbedBlock(editor, { template: "kanban" });
-            }}
-          >
-            {t("Kanban")}
-          </Menu.Item>
-        </Tooltip>
-      )}
-      {!templateMode && (
-        <Tooltip label={upgradeLabel} disabled={hasBases} position="right">
-          <Menu.Item
-            leftSection={<IconCalendarMonth size={16} />}
-            aria-disabled={!hasBases}
-            disabled={hasBases && !canInsert("base")}
-            closeMenuOnClick={hasBases}
-            style={{ opacity: hasBases ? undefined : 0.7 }}
-            rightSection={!hasBases && <UpgradeBadge />}
-            onClick={() => {
-              if (hasBases) insertBaseEmbedBlock(editor, { template: "calendar" });
-            }}
-          >
-            {t("Calendar")}
-          </Menu.Item>
-        </Tooltip>
-      )}
-      {!templateMode && (
-        <Tooltip label={upgradeLabel} disabled={hasTimeline} position="right">
-          <Menu.Item
-            leftSection={<IconChartGantt size={16} />}
-            aria-disabled={!hasTimeline}
-            disabled={hasTimeline && !canInsert("base")}
-            closeMenuOnClick={hasTimeline}
-            style={{ opacity: hasTimeline ? undefined : 0.7 }}
-            rightSection={!hasTimeline && <UpgradeBadge />}
-            onClick={() => {
-              if (hasTimeline)
-                insertBaseEmbedBlock(editor, { template: "timeline" });
-            }}
-          >
-            {t("Timeline")}
-          </Menu.Item>
-        </Tooltip>
-      )}
-      {!templateMode && isBetaBaseForms() && (
-        <Tooltip label={upgradeLabel} disabled={hasBases} position="right">
-          <Menu.Item
-            leftSection={<IconForms size={16} />}
-            aria-disabled={!hasBases}
-            disabled={hasBases && !canInsert("base")}
-            closeMenuOnClick={hasBases}
-            style={{ opacity: hasBases ? undefined : 0.7 }}
-            rightSection={!hasBases && <UpgradeBadge />}
-            onClick={() => {
-              if (hasBases) insertBaseEmbedBlock(editor, { template: "form" });
-            }}
-          >
-            {t("Form")}
-          </Menu.Item>
-        </Tooltip>
       )}
 
       <Menu.Divider />
@@ -373,15 +271,6 @@ function MoreInsertsMenuItems({
 
       <Menu.Divider />
       <Menu.Label>{t("Utility")}</Menu.Label>
-      {templateMode && (
-        <Menu.Item
-          leftSection={<IconVariable size={16} />}
-          disabled={!editor.can().insertTemplateVariable?.()}
-          onClick={() => editor.commands.insertTemplateVariable()}
-        >
-          {t("Variable")}
-        </Menu.Item>
-      )}
       <Menu.Item
         leftSection={<IconCalendar size={16} />}
         disabled={!canInsertDate}

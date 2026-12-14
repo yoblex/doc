@@ -2,17 +2,12 @@ import { Menu, ActionIcon } from "@mantine/core";
 import React from "react";
 import {
   IconDots,
-  IconShieldSearch,
   IconTrash,
   IconUserOff,
   IconUserCheck,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import useUserRole from "@/hooks/use-user-role.tsx";
-import { useDisclosure } from "@mantine/hooks";
-import { useHasFeature } from "@/ee/hooks/use-feature";
-import { Feature } from "@/ee/features";
-import { MemberAccessModal } from "@/ee/access-overview/components/member-access-modal";
 import { useMemberActions } from "@/features/workspace/hooks/use-member-actions.tsx";
 
 interface Props {
@@ -33,10 +28,6 @@ export default function MemberActionMenu({
 }: Props) {
   const { t } = useTranslation();
   const { isAdmin } = useUserRole();
-
-  const hasAccessOverview = useHasFeature(Feature.ACCESS_OVERVIEW);
-  const [accessOpened, { open: openAccess, close: closeAccess }] =
-    useDisclosure(false);
 
   const isDeactivated = !!deactivatedAt;
 
@@ -66,19 +57,6 @@ export default function MemberActionMenu({
         </Menu.Target>
 
         <Menu.Dropdown>
-          {hasAccessOverview && (
-            <>
-              <Menu.Item
-                onClick={openAccess}
-                leftSection={<IconShieldSearch size={16} />}
-              >
-                {t("View access")}
-              </Menu.Item>
-
-              <Menu.Divider />
-            </>
-          )}
-
           <Menu.Item
             onClick={openDeactivateModal}
             leftSection={
@@ -105,14 +83,6 @@ export default function MemberActionMenu({
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>
-
-      {hasAccessOverview && accessOpened && (
-        <MemberAccessModal
-          opened={accessOpened}
-          onClose={closeAccess}
-          member={{ id: userId, name, email, avatarUrl, role, deactivatedAt }}
-        />
-      )}
     </>
   );
 }

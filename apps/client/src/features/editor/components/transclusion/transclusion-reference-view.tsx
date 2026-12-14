@@ -23,8 +23,6 @@ import {
   useUnsyncReferenceMutation,
 } from "@/features/transclusion/queries/transclusion-query";
 import { buildPageUrl } from "@/features/page/page.utils";
-import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled";
-import { useDisablePrint } from "@/ee/security/hooks/use-disable-print";
 
 export default function TransclusionReferenceView(props: NodeViewProps) {
   const isEditable = props.editor.isEditable;
@@ -90,10 +88,6 @@ function TransclusionReferenceBody({
     transclusionId,
     isEditable || (!isPublic && showsSource),
   );
-  const { exportDisabledLabel } = useExportDisabled(
-    referencesQuery.data?.source?.spaceId,
-  );
-  useDisablePrint(showsSource ? exportDisabledLabel : null);
   const sourcePageHref = (() => {
     const source = referencesQuery.data?.source;
     const base = source?.spaceSlug

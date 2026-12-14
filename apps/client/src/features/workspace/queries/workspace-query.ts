@@ -31,7 +31,6 @@ import {
   IWorkspace,
 } from "@/features/workspace/types/workspace.types.ts";
 import { ICurrentUser, IUser } from "@/features/user/types/user.types.ts";
-import { ILicenseInfo } from "@/ee/licence/types/license.types.ts";
 import { useTranslation } from "react-i18next";
 
 export function useWorkspaceQuery(): UseQueryResult<IWorkspace, Error> {
@@ -85,7 +84,7 @@ export function refreshWorkspaceMembers(queryClient: QueryClient) {
 }
 
 function updateMemberCount(queryClient: QueryClient, change: number) {
-  const current = queryClient.setQueryData<ICurrentUser>(
+  queryClient.setQueryData<ICurrentUser>(
     ["currentUser"],
     (user) =>
       user?.workspace
@@ -98,20 +97,6 @@ function updateMemberCount(queryClient: QueryClient, change: number) {
           }
         : user,
   );
-
-  const license = queryClient.getQueryData<ILicenseInfo>(["license"]);
-  const memberCount = current?.workspace?.memberCount;
-  if (
-    license?.seatLimitExceeded &&
-    memberCount !== undefined &&
-    memberCount <= license.seatCount
-  ) {
-    queryClient.setQueryData<ILicenseInfo>(["license"], {
-      ...license,
-      seatLimitExceeded: false,
-    });
-    queryClient.invalidateQueries({ queryKey: ["entitlements"] });
-  }
 }
 
 export function useDeleteWorkspaceMemberMutation() {

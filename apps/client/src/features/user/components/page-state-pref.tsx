@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageEditMode } from "@/features/user/types/user.types.ts";
 import { ResponsiveSettingsRow, ResponsiveSettingsContent, ResponsiveSettingsControl } from "@/components/ui/responsive-settings-row";
-import { usePageEditMode } from "@/ee/page-verification/hooks/use-page-edit-mode";
+import { usePageEditMode } from "@/features/editor/hooks/use-page-edit-mode.ts";
 import { RadioMenuItem } from "@/components/ui/radio-menu-item";
 import classes from "./page-state-pref.module.css";
 
@@ -81,7 +81,7 @@ function PageEditModeSelect() {
 // the preference to the server.
 export function PageEditModeToggle({ pageId }: { pageId?: string }) {
   const { t } = useTranslation();
-  const { editMode, changeEditMode } = usePageEditMode(pageId);
+  const { editMode, changeEditMode } = usePageEditMode();
 
   const modes = [
     { value: PageEditMode.Edit, label: t("Editing"), Icon: IconPencil },

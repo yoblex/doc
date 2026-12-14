@@ -84,14 +84,11 @@ import { searchSpotlight } from "@/features/search/constants.ts";
 import { useEditorScroll } from "./hooks/use-editor-scroll";
 import { usePageYdoc } from "./hooks/use-page-ydoc";
 import { useDestroyEditorBeforeChildren } from "./hooks/use-destroy-editor-before-children";
-import { EditorAiMenu } from "@/ee/ai/components/editor/ai-menu/ai-menu";
-import { usePageEditMode, usePageSyncPermission } from "@/ee/page-verification/hooks/use-page-edit-mode";
-import { unlockedVerifiedPageIdAtom } from "@/ee/page-verification/atoms/page-edit-lock-atom";
+import { usePageEditMode } from "@/features/editor/hooks/use-page-edit-mode.ts";
 import { EditorLinkMenu } from "@/features/editor/components/link/link-menu";
 import ColumnsMenu from "@/features/editor/components/columns/columns-menu.tsx";
 import { IntegrationPasteMenu } from "@/features/editor/components/integration-link/integration-paste-menu.tsx";
 import { LinkPasteMenu } from "@/features/editor/components/link-preview/link-paste-menu.tsx";
-import { BasePasteMenu } from "@/features/editor/components/base-embed/base-paste-menu.tsx";
 import MicrosoftFileMenu from "@/features/editor/components/microsoft/microsoft-file-menu.tsx";
 import MicrosoftFolderMenu from "@/features/editor/components/microsoft/microsoft-folder-menu.tsx";
 import { MicrosoftFullscreenModal } from "@/features/editor/components/microsoft/microsoft-fullscreen-modal.tsx";
@@ -130,7 +127,6 @@ export default function PageEditor({
   const [roomDeniedWrite, setRoomDeniedWrite] = useState(false);
   const handledWriteRefusal = useRef(false);
   const reconnecting = useRef(false);
-  const setUnlockedPage = useSetAtom(unlockedVerifiedPageIdAtom);
   const onStorageError = useCallback(() => {
     notifications.show({
       id: "page-local-save-error",
@@ -141,10 +137,9 @@ export default function PageEditor({
       ),
     });
   }, [t]);
-  const { editMode, isCheckingLock, isLocked } = usePageEditMode(pageId);
-  const verifiedReadOnly = isLocked && editMode === PageEditMode.Read;
-  const canReplayDrafts = editable && !roomDeniedWrite && !isCheckingLock && editMode === PageEditMode.Edit;
-  const localDoc = usePageYdoc(pageId, user?.id, onStorageError, canReplayDrafts, verifiedReadOnly);
+  const { editMode } = usePageEditMode();
+  const canReplayDrafts = editable && !roomDeniedWrite && editMode === PageEditMode.Edit;
+  const localDoc = usePageYdoc(pageId, user?.id, onStorageError, canReplayDrafts);
   const canMountEditor = Boolean(hasCollabToken && user && localDoc);
   const showStatic =
     !canMountEditor ||
@@ -231,9 +226,6 @@ export default function PageEditor({
             onOpen={() => {
               if (!reconnecting.current) return;
               reconnecting.current = false;
-              setUnlockedPage((current) => current === pageId ? null : current);
-              void queryClient.invalidateQueries({ queryKey: ["entitlements"], exact: true });
-              void queryClient.invalidateQueries({ queryKey: ["page-verification-info", pageId], exact: true });
             }}
             onStateless={handleStateless}
             onAuthenticationFailed={handleAuthenticationFailed}
@@ -330,16 +322,14 @@ function CollabPageEditor({
   const { pageSlug } = useParams();
   const [searchParams] = useSearchParams();
   const slugId = extractPageSlugId(pageSlug);
-  const { editMode, isCheckingLock, retryingVerification } = usePageEditMode(pageId);
-  const canPublish = usePageSyncPermission(pageId);
-  useLayoutEffect(() => getCollabSocket().bindRoom(provider, canPublish, cache), [pageId, provider, cache]);
-  // Edits held back during a lock check go out as soon as it settles.
+  const { editMode } = usePageEditMode();
+  useLayoutEffect(() => getCollabSocket().bindRoom(provider, () => true, cache), [pageId, provider, cache]);
   useEffect(() => {
     getCollabSocket().resume(provider);
-  }, [provider, isCheckingLock, retryingVerification, editMode, isRemoteSynced]);
+  }, [provider, editMode, isRemoteSynced]);
   const canType =
     !showStatic && editable && editMode === PageEditMode.Edit &&
-    !isCheckingLock && (!requiresConnection || isRemoteSynced);
+    (!requiresConnection || isRemoteSynced);
 
   useHocuspocusEvent("synced", ({ state }) => setIsRemoteSynced(state));
   useHocuspocusEvent("status", ({ status }) => {
@@ -596,7 +586,6 @@ function CollabPageEditor({
         <MicrosoftFullscreenModal />
         {editor && canType && editorIsEditable && (
           <div>
-            <EditorAiMenu editor={editor} />
             <EditorLinkMenu editor={editor} />
             <EditorBubbleMenu editor={editor} />
             <TableMenu editor={editor} />
@@ -610,7 +599,6 @@ function CollabPageEditor({
             <ColumnsMenu editor={editor} />
             <IntegrationPasteMenu editor={editor} />
             <LinkPasteMenu editor={editor} />
-            <BasePasteMenu editor={editor} />
             <MicrosoftFileMenu editor={editor} />
             <MicrosoftFolderMenu editor={editor} />
           </div>

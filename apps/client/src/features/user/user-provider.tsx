@@ -1,4 +1,4 @@
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom } from "jotai";
 import { currentUserAtom } from "@/features/user/atoms/current-user-atom";
 import React, { useEffect } from "react";
 import useCurrentUser from "@/features/user/hooks/use-current-user";
@@ -14,17 +14,13 @@ import { Error404 } from "@/components/ui/error-404.tsx";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@mantine/core";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { useEntitlements } from "@/ee/entitlement/use-entitlements";
-import { entitlementAtom } from "@/ee/entitlement/entitlement-atom";
 import { useSyncUserTimezone } from "@/features/user/hooks/use-sync-user-timezone";
 
 export function UserProvider({
   children, pending,
 }: React.PropsWithChildren<{ pending: React.ReactNode }>) {
   const [lastSession, setCurrentUser] = useAtom(currentUserAtom);
-  const setEntitlements = useSetAtom(entitlementAtom);
   const { data, isPending, error, isError, refetch } = useCurrentUser();
-  const { data: entitlements } = useEntitlements();
   const { i18n, t } = useTranslation();
   const [, setSocket] = useAtom(socketAtom);
   // fetch collab token on load
@@ -87,12 +83,6 @@ export function UserProvider({
       );
     }
   }, [data, isPending]);
-
-  useEffect(() => {
-    if (entitlements) {
-      setEntitlements(entitlements);
-    }
-  }, [entitlements]);
 
   // A 401 is already redirecting to the login page.
   if (isPending || error?.["response"]?.status === 401) return pending;

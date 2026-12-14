@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import ReadonlyPageEditor from "@/features/editor/readonly-page-editor.tsx";
 import { PagesByLabelContext } from "@/features/editor/components/pages-by-label/pages-by-label-context";
 import { SpaceHomeContext } from "@/features/editor/components/subpages/space-home-context";
-import { BaseView } from "@/ee/base/components/base-view";
 import { usePageQuery } from "@/features/page/queries/page-query.ts";
 import { buildPageUrl } from "@/features/page/page.utils.ts";
 import { userAtom } from "@/features/user/atoms/current-user-atom.ts";
@@ -93,23 +92,19 @@ export default function SpaceHomePageView({
       <PagesByLabelContext.Provider value={{ pageId: page.id, spaceId: space.id }}>
         <Container fluid={fluid} size={!fluid && 900} pb="xl">
           <SpacePublicNotice space={space} />
-          {page.isBase ? (
-            <BaseView pageId={page.id} embedded editable={false} />
-          ) : (
-            <EditorSpaceContext.Provider value={space.id}>
-              <SpaceHomeContext.Provider
-                value={{ pageId: page.id, spaceId: space.id }}
-              >
-                <ReadonlyPageEditor
-                  key={`${page.id}:${page.updatedAt}`}
-                  title={page.title}
-                  content={page.content}
-                  pageId={page.id}
-                  withLightbox
-                />
-              </SpaceHomeContext.Provider>
-            </EditorSpaceContext.Provider>
-          )}
+          <EditorSpaceContext.Provider value={space.id}>
+            <SpaceHomeContext.Provider
+              value={{ pageId: page.id, spaceId: space.id }}
+            >
+              <ReadonlyPageEditor
+                key={`${page.id}:${page.updatedAt}`}
+                title={page.title}
+                content={page.content}
+                pageId={page.id}
+                withLightbox
+              />
+            </SpaceHomeContext.Provider>
+          </EditorSpaceContext.Provider>
         </Container>
       </PagesByLabelContext.Provider>
     </>

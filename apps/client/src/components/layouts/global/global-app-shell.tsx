@@ -1,4 +1,4 @@
-import { AppShell, Box, Container, rem } from "@mantine/core";
+import { AppShell, Box, Container } from "@mantine/core";
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -11,20 +11,11 @@ import {
   sidebarWidthAtom,
 } from "@/components/layouts/global/hooks/atoms/sidebar-atom.ts";
 import { SpaceSidebar } from "@/features/space/components/sidebar/space-sidebar.tsx";
-import { lazyWithPrefetch } from "@/lib/lazy-prefetch.ts";
-
-const AiChatSidebar = lazyWithPrefetch(
-  () => import("@/ee/ai-chat/components/ai-chat-sidebar.tsx"),
-);
 import { AppHeader } from "@/components/layouts/global/app-header.tsx";
 import Aside from "@/components/layouts/global/aside.tsx";
 import classes from "./app-shell.module.css";
-import { useTrialEndAction } from "@/ee/hooks/use-trial-end-action.tsx";
-import AnnouncementBanners from "@/ee/announcement/components/announcement-banners.tsx";
 import GlobalSidebar from "@/components/layouts/global/global-sidebar.tsx";
 import { ASIDE_PANEL_ID } from "@/hooks/use-toggle-aside.tsx";
-import { LicenseBar } from "@/ee/licence/components/license-bar.tsx";
-import { useLicenseReminder } from "@/ee/licence/hooks/use-license-reminder.ts";
 import { MAIN_CONTENT_ID, SkipToMain } from "@/components/ui/skip-to-main.tsx";
 
 export default function GlobalAppShell({
@@ -35,15 +26,12 @@ export default function GlobalAppShell({
   sessionPending?: boolean;
 }) {
   const { t } = useTranslation();
-  useTrialEndAction(!sessionPending);
   const [mobileOpened, setMobileOpened] = useAtom(mobileSidebarAtom);
   const [desktopOpened] = useAtom(desktopSidebarAtom);
   const [{ isAsideOpen, tab: asideTab }, setAsideState] =
     useAtom(asideStateAtom);
   const [sidebarWidth, setSidebarWidth] = useAtom(sidebarWidthAtom);
   const [isResizing, setIsResizing] = useState(false);
-  const [announcementsHeight, setAnnouncementsHeight] = useState(0);
-  const licenseReminder = useLicenseReminder();
   const sidebarRef = useRef(null);
 
   const startResizing = React.useCallback((mouseDownEvent) => {
@@ -88,9 +76,8 @@ export default function GlobalAppShell({
   const location = useLocation();
   const isSettingsRoute = location.pathname.startsWith("/settings");
   const isSpaceRoute = location.pathname.startsWith("/s/");
-  const isAiRoute = location.pathname.startsWith("/ai");
   const isPageRoute = location.pathname.includes("/p/");
-  const showGlobalSidebar = !isSpaceRoute && !isSettingsRoute && !isAiRoute;
+  const showGlobalSidebar = !isSpaceRoute && !isSettingsRoute;
   const isMobileOverlayOpened = mobileOpened || (isPageRoute && isAsideOpen);
 
   const closeMobilePanels = () => {
@@ -111,8 +98,7 @@ export default function GlobalAppShell({
     <>
       <SkipToMain />
       <AppShell
-      // Mantine reads numeric sizes as rem; the measured banner height is in px
-      header={{ height: `calc(${rem(45)} + ${announcementsHeight}px)` }}
+      header={{ height: 45 }}
       navbar={{
         width: isSpaceRoute ? sidebarWidth : 300,
         breakpoint: "sm",
@@ -133,24 +119,6 @@ export default function GlobalAppShell({
       <AppShell.Header className={classes.header}>
         {!sessionPending && (
           <>
-            <AnnouncementBanners
-              surface="app"
-              onHeightChange={setAnnouncementsHeight}
-              leading={
-                licenseReminder && (
-                  <LicenseBar
-                    license={licenseReminder.license}
-                    reminder={licenseReminder.reminder}
-                    onDismiss={licenseReminder.dismiss}
-                  />
-                )
-              }
-              leadingKey={
-                licenseReminder
-                  ? `${licenseReminder.reminder.state}:${licenseReminder.reminder.step ?? ""}`
-                  : undefined
-              }
-            />
             <Box px="md" h={45}>
               <AppHeader />
             </Box>
@@ -166,9 +134,7 @@ export default function GlobalAppShell({
             ? t("Space navigation")
             : isSettingsRoute
               ? t("Settings navigation")
-              : isAiRoute
-                ? t("AI navigation")
-                : t("Main navigation")
+              : t("Main navigation")
         }
       >
         {!sessionPending && (
@@ -180,11 +146,6 @@ export default function GlobalAppShell({
               </>
             )}
             {isSettingsRoute && <SettingsSidebar />}
-            {isAiRoute && (
-              <React.Suspense fallback={null}>
-                <AiChatSidebar />
-              </React.Suspense>
-            )}
             {showGlobalSidebar && <GlobalSidebar />}
           </>
         )}
@@ -221,11 +182,9 @@ export default function GlobalAppShell({
               ? t("Comments")
               : asideTab === "toc"
                 ? t("Table of contents")
-                : asideTab === "chat"
-                  ? t("AI Chat")
-                  : asideTab === "details"
-                    ? t("Details")
-                    : undefined
+                : asideTab === "details"
+                  ? t("Details")
+                  : undefined
           }
         >
           {!sessionPending && <Aside />}

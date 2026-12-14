@@ -1,11 +1,10 @@
-import { markInputRule, type Editor } from "@tiptap/core";
-import { EditableTemplateVariable } from "@/ee/template/components/template-variable-node";
+import { markInputRule } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { TiptapDocument } from "@/features/editor/extensions/document";
 import { Code } from "@tiptap/extension-code";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TaskList } from "@tiptap/extension-list";
-import { CharacterCount, UndoRedo } from "@tiptap/extensions";
+import { CharacterCount } from "@tiptap/extensions";
 import { Placeholder } from "@/features/editor/extensions/placeholder";
 import { TemplatePlaceholder } from "@/features/editor/extensions/template-placeholder";
 import { Superscript } from "@tiptap/extension-superscript";
@@ -13,11 +12,7 @@ import SubScript from "@tiptap/extension-subscript";
 import { Typography } from "@tiptap/extension-typography";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Youtube } from "@tiptap/extension-youtube";
-import SlashCommand, {
-  SlashCommandExtension as Command,
-} from "@/features/editor/extensions/slash-command";
-import renderItems from "@/features/editor/components/slash-menu/render-items";
-import getSuggestionItems from "@/features/editor/components/slash-menu/menu-items";
+import SlashCommand from "@/features/editor/extensions/slash-command";
 import { Collaboration, isChangeOrigin } from "@tiptap/extension-collaboration";
 import { CollaborationCaret } from "@tiptap/extension-collaboration-caret";
 import { HocuspocusProvider } from "@hocuspocus/provider";
@@ -126,9 +121,6 @@ import { BasePasteMenuExtension } from "@/features/editor/extensions/base-paste-
 import TabsView from "@/features/editor/components/tabs/tabs-view.tsx";
 import TransclusionView from "@/features/editor/components/transclusion/transclusion-view.tsx";
 import TransclusionReferenceView from "@/features/editor/components/transclusion/transclusion-reference-view.tsx";
-import { BaseEmbedView } from "@/features/editor/components/base-embed/base-embed-view.tsx";
-import { isCalendarEventDrag } from "@/ee/base/components/calendar/calendar-frame";
-import { isTimelinePress } from "@/ee/base/components/timeline/timeline-press";
 import MicrosoftFileView from "@/features/editor/components/microsoft/microsoft-file-view.tsx";
 import MicrosoftFolderView from "@/features/editor/components/microsoft/microsoft-folder-view.tsx";
 import { common, createLowlight } from "lowlight";
@@ -478,17 +470,7 @@ export const mainExtensions = [
   TransclusionReference.configure({
     view: TransclusionReferenceView,
   }),
-  BaseEmbedNode.extend({
-    addNodeView() {
-      return (props) => {
-        const nodeView = ReactNodeViewRenderer(BaseEmbedView)(props);
-        const defaultStopEvent = nodeView.stopEvent?.bind(nodeView);
-        nodeView.stopEvent = (event) =>
-          isCalendarEventDrag(event) || isTimelinePress(event) || !!defaultStopEvent?.(event);
-        return nodeView;
-      };
-    },
-  }),
+  BaseEmbedNode,
   DiagramClipboard,
   MarkdownClipboard.configure({
     transformPastedText: true,
@@ -524,38 +506,6 @@ export const mainExtensions = [
 ] as any;
 
 type CollabExtensions = (provider: HocuspocusProvider, user: IUser) => any[];
-
-const TEMPLATE_EXCLUDED_SLASH_ITEMS = new Set([
-  "Synced block",
-  "Base (Inline)",
-  "Kanban",
-  "Calendar",
-  "Timeline",
-  "Form",
-  "SharePoint file"
-]);
-
-const TemplateSlashCommand = Command.configure({
-  suggestion: {
-    items: ({ query, editor }: { query: string; editor: Editor }) =>
-      getSuggestionItems({
-        query,
-        editor,
-        excludeItems: TEMPLATE_EXCLUDED_SLASH_ITEMS,
-      }),
-    render: renderItems,
-  },
-});
-
-export const getTemplateExtensions = (onEditPlaceholder: () => void) => [
-  ...mainExtensions.filter(
-    (ext: any) => ext !== SlashCommand && ext !== TemplatePlaceholder,
-  ),
-  TemplatePlaceholder.configure({ onEdit: onEditPlaceholder }),
-  EditableTemplateVariable,
-  TemplateSlashCommand,
-  UndoRedo,
-] as any;
 
 export const collabExtensions: CollabExtensions = (provider, user) => [
   Collaboration.configure({

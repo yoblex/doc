@@ -6,8 +6,6 @@ import PageEditor from "@/features/editor/page-editor";
 import { useImageLinkNavigation } from "./components/image/use-image-link-navigation";
 import {
   ActionIcon,
-  Alert,
-  Button,
   Container,
   Divider,
   Group,
@@ -22,11 +20,7 @@ import { useAtom, useSetAtom } from "jotai";
 import { userAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { CustomAvatar } from "@/components/ui/custom-avatar.tsx";
 import { UserProfilePopover } from "@/features/user/components/user-profile-popover";
-import {
-  PageVerificationBadge,
-  usePageEditLockSync,
-  usePageEditMode,
-} from "@/ee/page-verification";
+import { usePageEditMode } from "@/features/editor/hooks/use-page-edit-mode.ts";
 import { useTranslation } from "react-i18next";
 import { IContributor } from "@/features/page/types/page.types.ts";
 import { PageEditMode } from "@/features/user/types/user.types.ts";
@@ -36,7 +30,6 @@ import SpaceArchivedNotice from "@/features/space/components/space-archived-noti
 import { useGetSpaceBySlugQuery } from "@/features/space/queries/space-query.ts";
 import clsx from "clsx";
 import { currentPageEditModeAtom } from "@/features/editor/atoms/editor-atoms.ts";
-import { EmptyPageGetStarted } from "@/features/editor/components/empty-page/empty-page-get-started";
 import { AddCoverButton } from "@/features/page-cover/components/add-cover-button.tsx";
 
 const MemoizedTitleEditor = React.memo(TitleEditor);
@@ -82,7 +75,6 @@ export function FullEditor({
   hasCover,
   showToolbar,
 }: FullEditorProps) {
-  const { t } = useTranslation();
   const handleImageLink = useImageLinkNavigation();
   const [user] = useAtom(userAtom);
   const { data: space } = useGetSpaceBySlugQuery(spaceSlug);
@@ -90,16 +82,8 @@ export function FullEditor({
   const setCurrentPageEditMode = useSetAtom(currentPageEditModeAtom);
   const userPageEditMode =
     user?.settings?.preferences?.pageEditMode ?? PageEditMode.Edit;
-  const {
-    editMode,
-    isCheckingLock,
-    verificationUnavailable,
-    retryVerification,
-    retryingVerification,
-  } = usePageEditMode(pageId);
+  const { editMode } = usePageEditMode();
   const isEditMode = editMode === PageEditMode.Edit;
-
-  usePageEditLockSync(pageId);
 
   // Apply the user's saved preference only once on initial load, not on every
   // page navigation — so the mode sticks across navigations within a session.
@@ -121,27 +105,10 @@ export function FullEditor({
       )}
       {space && <SpaceArchivedNotice space={space} />}
       <MemoizedDeletedPageBanner slugId={slugId} />
-      {editable && verificationUnavailable && (
-        <Alert color="yellow" mx="md" mb="sm">
-          <Group justify="space-between">
-            <Text size="sm">
-              {t("Editing is paused because the page verification status could not be checked.")}
-            </Text>
-            <Button
-              variant="light"
-              size="xs"
-              loading={retryingVerification}
-              onClick={() => retryVerification()}
-            >
-              {t("Try again")}
-            </Button>
-          </Group>
-        </Alert>
-      )}
       <div className={classes.titleArea}>
         {editable && !hasCover && (
           <div className={clsx("print-hide", classes.coverRow)}>
-            {isEditMode && !isCheckingLock && (
+            {isEditMode && (
               <AddCoverButton slugId={slugId} className={classes.addCover} />
             )}
           </div>
@@ -172,11 +139,6 @@ export function FullEditor({
           />
         </EditorSpaceContext.Provider>
       </div>
-      <EmptyPageGetStarted
-        pageId={pageId}
-        spaceId={spaceId}
-        editable={editable && isEditMode && !isCheckingLock}
-      />
     </Container>
   );
 }
@@ -285,8 +247,6 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
           <IconInfoCircle size={20} stroke={1.5} />
         </ActionIcon>
       </Tooltip>
-
-      <PageVerificationBadge readOnly={readOnly} />
     </Group>
   );
 }

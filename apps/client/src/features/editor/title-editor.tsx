@@ -28,7 +28,7 @@ import localEmitter from "@/lib/local-emitter.ts";
 import { PageEditMode } from "@/features/user/types/user.types.ts";
 import { searchSpotlight } from "@/features/search/constants.ts";
 import { platformModifierKey } from "@/lib";
-import { usePageEditMode } from "@/ee/page-verification/hooks/use-page-edit-mode";
+import { usePageEditMode } from "@/features/editor/hooks/use-page-edit-mode.ts";
 import {
   focusPageEditorStart,
   splitTitleIntoPage,
@@ -58,9 +58,8 @@ export function TitleEditor({
   const [, setTitleEditor] = useAtom(titleEditorAtom);
   const emit = useQueryEmit();
   const navigate = useNavigate();
-  // bases have no edit mode toggle, so a verification must not lock their title
-  const { editMode, isCheckingLock } = usePageEditMode(isBase ? undefined : pageId);
-  const canEditTitle = editable && !isCheckingLock && editMode === PageEditMode.Edit;
+  const { editMode } = usePageEditMode();
+  const canEditTitle = editable && editMode === PageEditMode.Edit;
 
   const saveTitle = useDebouncedCallback(async (editor: Editor, value: string) => {
     try {

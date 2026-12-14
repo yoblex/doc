@@ -9,19 +9,12 @@ import {
   Paper,
   ScrollArea,
   Text,
-  Tooltip,
   UnstyledButton,
   VisuallyHidden,
 } from "@mantine/core";
 import classes from "./slash-menu.module.css";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-import { useAtomValue } from "jotai";
-import { useHasFeature } from "@/ee/hooks/use-feature";
-import { entitlementAtom } from "@/ee/entitlement/entitlement-atom";
-import { Feature } from "@/ee/features";
-import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
-import { UpgradeBadge } from "@/ee/components/upgrade-badge";
 
 const CommandList = ({
   items,
@@ -40,17 +33,6 @@ const CommandList = ({
   const [countAnnouncement, setCountAnnouncement] = useState("");
   const [selectionAnnouncement, setSelectionAnnouncement] = useState("");
 
-  const hasBases = useHasFeature(Feature.BASES);
-  const entitlements = useAtomValue(entitlementAtom);
-  const upgradeLabel = useUpgradeLabel();
-  // Without the bases entitlement the item stays visible but inert; an
-  // expired license the client can't detect falls through to a handled
-  // create failure.
-  const isItemDisabled = (item: SlashMenuItemType) =>
-    (!hasBases && item.requiresBases === true) ||
-    (!!item.requiresFeature &&
-      !entitlements?.features?.includes(item.requiresFeature));
-
   const flatItems = useMemo(() => {
     return Object.values(items).flat();
   }, [items]);
@@ -58,11 +40,11 @@ const CommandList = ({
   const selectItem = useCallback(
     (index: number) => {
       const item = flatItems[index];
-      if (item && !isItemDisabled(item)) {
+      if (item) {
         command(item);
       }
     },
-    [command, flatItems, hasBases, entitlements],
+    [command, flatItems],
   );
 
   useEffect(() => {
@@ -159,24 +141,16 @@ const CommandList = ({
             {categoryItems.map((item: SlashMenuItemType) => {
               flatIndex += 1;
               const itemIndex = flatIndex;
-              const disabled = isItemDisabled(item);
               return (
-              <Tooltip
-                key={itemIndex}
-                label={upgradeLabel}
-                disabled={!disabled}
-                position="right"
-              >
               <UnstyledButton
+                key={itemIndex}
                 data-item-index={itemIndex}
                 id={`slash-command-option-${itemIndex}`}
                 role="option"
                 aria-selected={itemIndex === selectedIndex}
-                aria-disabled={disabled}
                 onClick={() => selectItem(itemIndex)}
                 className={clsx(classes.menuBtn, {
                   [classes.selectedItem]: itemIndex === selectedIndex,
-                  [classes.gatedItem]: disabled,
                 })}
               >
                 <Group wrap="nowrap">
@@ -193,11 +167,8 @@ const CommandList = ({
                       {t(item.description)}
                     </Text>
                   </div>
-
-                  {disabled && <UpgradeBadge />}
                 </Group>
               </UnstyledButton>
-              </Tooltip>
               );
             })}
           </div>

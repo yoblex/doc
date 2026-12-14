@@ -6,8 +6,6 @@ import clsx from "clsx";
 import { Box, Text, Title } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { useTranslation } from "react-i18next";
-import { useAtomValue } from "jotai";
-import { announcementBannersHeightAtom } from "@/ee/announcement/atoms/announcement-atoms";
 import { HeadingLink, recalculateLinks } from "./table-of-contents.utils";
 
 type TableOfContentsProps = {
@@ -20,7 +18,6 @@ export const TableOfContents: FC<TableOfContentsProps> = (props) => {
   const [links, setLinks] = useState<HeadingLink[]>([]);
   const [headingDOMNodes, setHeadingDOMNodes] = useState<HTMLElement[]>([]);
   const [activeElement, setActiveElement] = useState<HTMLElement | null>(null);
-  const bannersHeight = useAtomValue(announcementBannersHeightAtom);
   const headerPaddingRef = useRef<HTMLDivElement | null>(null);
 
   const handleScrollToHeading = (position: number) => {
@@ -116,7 +113,7 @@ export const TableOfContents: FC<TableOfContentsProps> = (props) => {
     } catch (err) {
       console.log(err);
     }
-  }, [headingDOMNodes, props.editor, bannersHeight]);
+  }, [headingDOMNodes, props.editor]);
 
   if (!links.length) {
     return (

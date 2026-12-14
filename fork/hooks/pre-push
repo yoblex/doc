@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs before every push: the leak guard on all pushed commits, and the
+# no-ee check on what goes to main. Installed by fork/install-hooks.sh.
+remote=$1
+root=$(git rev-parse --show-toplevel) || exit 1
+input=$(cat)
+
+printf '%s\n' "$input" | python3 "$root/fork/leak-guard.py" --pre-push "$remote" || exit 1
+
+printf '%s\n' "$input" | while read -r _ local_oid remote_ref _; do
+  case $remote_ref in
+    refs/heads/main) "$root/fork/check-no-ee.sh" "$local_oid" || exit 1 ;;
+  esac
+done || exit 1

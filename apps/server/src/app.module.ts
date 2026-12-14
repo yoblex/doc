@@ -33,6 +33,7 @@ import { ThrottleModule } from './integrations/throttle/throttle.module';
 import { OutboundModule } from './integrations/outbound/outbound.module';
 import { EncryptionModule } from './integrations/encryption/encryption.module';
 import { KeycloakLoginModule } from './integrations/keycloak-login/keycloak-login.module';
+import { ApiKeysModule } from './integrations/api-keys/api-keys.module';
 
 @Module({
   imports: [
@@ -92,6 +93,7 @@ import { KeycloakLoginModule } from './integrations/keycloak-login/keycloak-logi
     ThrottleModule,
     OutboundModule,
     KeycloakLoginModule,
+    ApiKeysModule,
   ],
   controllers: [AppController],
   providers: [

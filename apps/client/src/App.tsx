@@ -60,6 +60,9 @@ const Integrations = lazyWithPrefetch(
 const Connections = lazyWithPrefetch(
   () => import("@/features/integration/pages/connections.tsx"),
 );
+const ApiKeys = lazyWithPrefetch(
+  () => import("@/features/api-keys/pages/api-keys.tsx"),
+);
 
 export default function App() {
   const { t } = useTranslation();
@@ -152,6 +155,7 @@ export default function App() {
             <Route path={"spaces"} element={<Spaces />} />
             <Route path={"sharing"} element={<Shares />} />
             <Route path={"integrations"} element={<Integrations />} />
+            <Route path={"api-keys"} element={<ApiKeys />} />
           </Route>
         </Route>
       </Routes>

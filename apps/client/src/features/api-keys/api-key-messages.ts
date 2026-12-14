@@ -1,0 +1,33 @@
+// Texts of the API keys page; the page is not in Docmost's translation files.
+export const API_KEY_TEXT = {
+  intro:
+    "Ключ даёт программе доступ к документации через API от имени того, кто его создал, с его правами в пространствах.",
+  adminsOnly: "Ключами API управляют администраторы и владелец.",
+  empty: "Ключей нет.",
+  create: "Создать ключ",
+  name: "Название",
+  namePlaceholder: "Например, Claude на Mac",
+  nameRequired: "Нужно название",
+  scope: "Права",
+  scopeRead: "Только чтение",
+  scopeWrite: "Чтение и правка",
+  lifetime: "Срок",
+  days: { 30: "30 дней", 90: "90 дней", 365: "365 дней" },
+  author: "Автор",
+  created: "Создан",
+  expires: "Действует до",
+  lastUsed: "Последнее использование",
+  never: "не использовался",
+  expired: "Истёк",
+  revoke: "Отозвать",
+  revokeTitle: "Отозвать ключ",
+  revokeText: (name: string) =>
+    `Отозвать ключ «${name}»? Программы с ним перестанут работать сразу.`,
+  cancel: "Отмена",
+  createdTitle: "Ключ создан",
+  copyNow: "Скопируйте ключ сейчас: потом его не показать.",
+  copy: "Скопировать",
+  copied: "Скопировано",
+  done: "Готово",
+  failed: "Не получилось, подробности в журнале Docmost",
+} as const;

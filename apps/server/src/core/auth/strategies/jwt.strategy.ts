@@ -15,6 +15,7 @@ import { SessionActivityService } from '../../session/session-activity.service';
 import { FastifyRequest } from 'fastify';
 import { extractBearerTokenFromHeader, isUserDisabled } from '../../../common/helpers';
 import { ModuleRef } from '@nestjs/core';
+import { ApiKeysService } from '../../../integrations/api-keys/api-keys.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
@@ -46,6 +47,12 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 
     if (req.raw.workspaceId && req.raw.workspaceId !== payload.workspaceId) {
       throw new UnauthorizedException('Workspace does not match');
+    }
+
+    if (payload.type === JwtType.API_KEY) {
+      const apiKeys = this.moduleRef.get(ApiKeysService, { strict: false });
+      const auth = await apiKeys.validate(payload as JwtApiKeyPayload);
+      return { ...auth, authType: JwtType.API_KEY };
     }
 
     if (payload.type !== JwtType.ACCESS) {

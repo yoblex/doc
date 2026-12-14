@@ -8,6 +8,7 @@
 - ключи API - `apps/server/src/integrations/api-keys/README.md`;
 - карточки ссылок на Forgejo - `apps/server/src/integrations/forgejo/README.md`;
 - интеграции без ключей OAuth не показываются - `apps/server/src/integrations/unconfigured-integrations/README.md`;
+- запрет публикации в отдельном пространстве и комментарии участников с правом просмотра: функции ядра, которые Docmost пускает только с лицензией, открыты - `apps/client/src/features/space-security/README.md`;
 - имя продукта в интерфейсе - «Doc» (`apps/client/src/features/brand/app-name.ts`): шапка, страница входа, заголовок вкладки, имя приложения; слово «Docmost» в переводах на всех языках меняет обработчик i18n при показе, файлы переводов не правятся. Имя выпускающего в токенах сервера, письма и адреса `docmost.com` остаются прежними.
 
 Проверки, которых нет у Docmost, - в этой папке:

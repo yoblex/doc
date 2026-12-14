@@ -11,9 +11,11 @@ import {
   SlackIcon,
 } from "@/components/icons";
 import { IconPuzzle } from "@tabler/icons-react";
+import { ForgejoIcon } from "@/features/forgejo/forgejo-icon";
 
 const integrationIconMap: Record<string, (size: number) => ReactNode> = {
   github: (size) => <GithubIcon size={size} />,
+  forgejo: (size) => <ForgejoIcon size={size} />,
   gitlab: (size) => <GitlabIcon size={size} />,
   slack: (size) => <SlackIcon size={size} />,
   linear: (size) => <LinearIcon size={size} />,

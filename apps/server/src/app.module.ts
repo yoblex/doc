@@ -32,6 +32,7 @@ import { NoopAuditModule } from './integrations/audit/audit.module';
 import { ThrottleModule } from './integrations/throttle/throttle.module';
 import { OutboundModule } from './integrations/outbound/outbound.module';
 import { EncryptionModule } from './integrations/encryption/encryption.module';
+import { KeycloakLoginModule } from './integrations/keycloak-login/keycloak-login.module';
 
 @Module({
   imports: [
@@ -90,6 +91,7 @@ import { EncryptionModule } from './integrations/encryption/encryption.module';
     TelemetryModule,
     ThrottleModule,
     OutboundModule,
+    KeycloakLoginModule,
   ],
   controllers: [AppController],
   providers: [

@@ -880,31 +880,13 @@ export class AttachmentController {
     );
   }
 
+  // Templates are not part of this build, so no template is editable.
   private async findEditableTemplate(
     templateId: string,
     user: User,
     workspace: Workspace,
   ): Promise<Template> {
-    let TemplateAccessModule: any;
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      TemplateAccessModule = require('./../../ee/template/services/template-access.service');
-    } catch (err) {
-      this.logger.debug(
-        'Template module requested but EE module not bundled in this build',
-      );
-      throw new NotFoundException('Template not found');
-    }
-
-    const templateAccessService = this.moduleRef.get(
-      TemplateAccessModule.TemplateAccessService,
-      { strict: false },
-    );
-    return templateAccessService.findEditableTemplate(
-      templateId,
-      user,
-      workspace,
-    );
+    throw new NotFoundException('Template not found');
   }
 
   private async canViewTemplateFile(

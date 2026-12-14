@@ -28,35 +28,11 @@ export class FileTaskProcessor extends WorkerHost implements OnModuleDestroy {
         case QueueJob.IMPORT_TASK:
           await this.fileTaskService.processZIpImport(job.data.fileTaskId);
           break;
-        case QueueJob.PDF_EXPORT_TASK:
-          await this.processExportTask(job.data.fileTaskId);
-          break;
-        case QueueJob.PDF_EXPORT_CLEANUP:
-          await this.processExportCleanup();
-          break;
       }
     } catch (err) {
       this.logger.error('File task failed', err);
       throw err;
     }
-  }
-
-  private getPdfExportService() {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const PdfExportModule = require('./../../../ee/pdf-export/pdf-export.service');
-    return this.moduleRef.get(PdfExportModule.PdfExportService, {
-      strict: false,
-    });
-  }
-
-  private async processExportTask(fileTaskId: string): Promise<void> {
-    const pdfExportService = this.getPdfExportService();
-    await pdfExportService.generateAndStorePdf(fileTaskId);
-  }
-
-  private async processExportCleanup(): Promise<void> {
-    const pdfExportService = this.getPdfExportService();
-    await pdfExportService.cleanupExpiredExports();
   }
 
   @OnWorkerEvent('active')

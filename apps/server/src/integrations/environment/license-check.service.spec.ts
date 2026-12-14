@@ -1,39 +1,18 @@
 import { LicenseCheckService } from './license-check.service';
 
-jest.mock(
-  '../../ee/licence/license.service',
-  () => ({ LicenseService: class LicenseService {} }),
-  { virtual: true },
-);
+describe('LicenseCheckService', () => {
+  const service = new LicenseCheckService();
 
-describe('LicenseCheckService.getHardSeatLimit', () => {
-  it('has no seat limit on cloud', () => {
-    const moduleRef = { get: jest.fn() };
-    const service = new LicenseCheckService(moduleRef as any, { isCloud: () => true } as any);
-    expect(service.getHardSeatLimit('key')).toBeNull();
-    expect(moduleRef.get).not.toHaveBeenCalled();
+  it('reports no license and no paid feature', () => {
+    expect(service.isValidEELicense('any-key')).toBe(false);
+    expect(service.hasFeature('any-key', 'api:keys', 'business')).toBe(false);
+    expect(service.getFeatures('any-key')).toEqual([]);
+    expect(service.resolveFeatures('any-key', 'business')).toEqual([]);
+    expect(service.resolveTier('any-key', 'business')).toBe('free');
   });
 
-  it('asks the license service when self-hosted', () => {
-    const licenseService = { getHardSeatLimit: jest.fn().mockReturnValue(5) };
-    const service = new LicenseCheckService({ get: () => licenseService } as any, { isCloud: () => false } as any);
-    expect(service.getHardSeatLimit('key')).toBe(5);
-    expect(licenseService.getHardSeatLimit).toHaveBeenCalledWith('key');
-  });
-});
-
-describe('LicenseCheckService.refreshSeatUsage', () => {
-  it('delegates refreshSeatUsage to the license service', async () => {
-    const licenseService = { refreshSeatUsage: jest.fn().mockResolvedValue(undefined) };
-    const service = new LicenseCheckService({ get: () => licenseService } as any, { isCloud: () => false } as any);
-    await service.refreshSeatUsage('key');
-    expect(licenseService.refreshSeatUsage).toHaveBeenCalledWith('key');
-  });
-
-  it('skips refreshSeatUsage on cloud', async () => {
-    const moduleRef = { get: jest.fn() };
-    const service = new LicenseCheckService(moduleRef as any, { isCloud: () => true } as any);
-    await service.refreshSeatUsage('key');
-    expect(moduleRef.get).not.toHaveBeenCalled();
+  it('sets no seat limit and has nothing to refresh', async () => {
+    expect(service.getHardSeatLimit('any-key')).toBeNull();
+    await expect(service.refreshSeatUsage('any-key')).resolves.toBeUndefined();
   });
 });

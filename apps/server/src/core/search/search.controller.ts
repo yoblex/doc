@@ -5,7 +5,6 @@ import {
   ForbiddenException,
   HttpCode,
   HttpStatus,
-  Logger,
   NotFoundException,
   Post,
   UseGuards,
@@ -40,8 +39,6 @@ import { Feature } from '../../common/features';
 @UseGuards(JwtAuthGuard)
 @Controller('search')
 export class SearchController {
-  private readonly logger = new Logger(SearchController.name);
-
   constructor(
     private readonly searchService: SearchService,
     private readonly spaceAbility: SpaceAbilityFactory,
@@ -184,31 +181,7 @@ export class SearchController {
       workspaceId: string;
       publicPageIds?: string[];
     },
-  ) {
-    const { userId, workspaceId, publicPageIds } = opts;
-    let TypesenseModule: any;
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      TypesenseModule = require('./../../ee/typesense/services/page-search.service');
-
-      const PageSearchService = this.moduleRef.get(
-        TypesenseModule.PageSearchService,
-        {
-          strict: false,
-        },
-      );
-
-      return PageSearchService.searchPage(searchParams, {
-        userId: userId,
-        workspaceId,
-        publicPageIds,
-      });
-    } catch (err) {
-      this.logger.debug(
-        'Typesense module requested but enterprise module not bundled in this build',
-      );
-    }
-
-    throw new BadRequestException('Enterprise Typesense search module missing');
+  ): Promise<never> {
+    throw new BadRequestException('Typesense search is not part of this build');
   }
 }

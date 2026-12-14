@@ -6,6 +6,7 @@
 |---|---|
 | `apps/server/src/integrations/keycloak-login/` | переход на Keycloak и обратно, проверка ответа (подпись токена, state, nonce, PKCE), пользователь, роль, группы, сеанс Docmost |
 | `apps/client/src/features/auth/components/keycloak-login.tsx` | кнопка входа и сообщения об отказе на странице входа |
+| `apps/client/src/features/auth/hooks/use-keycloak-login.ts`, `components/keycloak-closed-page.tsx`, `keycloak-only.test.ts` | что прячет интерфейс при входе через Keycloak и тест-сторож этих мест |
 
 Устройство: `policy` (правила доступа, ролей и групп без Docmost и сети) <- `service` (пользователь, группы и сеанс через службы Docmost) <- `controller` (адреса HTTP под `/api/sso/keycloak/`); `keycloak-oidc.ts` - прослойка над `openid-client`. Тест `keycloak-login.boundary.spec.ts` не пускает импорты в `policy`.
 
@@ -22,7 +23,9 @@
 При включённом модуле люди приходят только из Keycloak, поэтому в Docmost нет приглашений и своих паролей:
 
 - адреса смены, сброса и восстановления пароля и все адреса приглашений, кроме списка, отвечают 404 (`CLOSED_ROUTES` в `keycloak-login.policy.ts`, ответ даёт `keycloak-closed-route.middleware.ts`);
-- в интерфейсе нет ссылки «Забыли пароль?», блока смены пароля в профиле, кнопки «Пригласить участников» и вкладки «В ожидании» (`useKeycloakAccounts()` в `apps/client/src/features/auth/hooks/use-keycloak-login.ts`).
+- в интерфейсе нет ссылки «Забыли пароль?», блока смены пароля в профиле, кнопки «Пригласить участников» на странице «Участники», кнопки «Пригласить людей» в левой панели и вкладки «В ожидании», в том числе по адресу `/settings/members?tab=invites` (`useKeycloakAccounts()` в `apps/client/src/features/auth/hooks/use-keycloak-login.ts`);
+- страницы `/forgot-password`, `/password-reset` и `/invites/…` ведут на главную (`KeycloakClosedPage` в `apps/client/src/features/auth/components/keycloak-closed-page.tsx`, ей обёрнуты три маршрута в `App.tsx`);
+- тест `apps/client/src/features/auth/keycloak-only.test.ts` держит список мест интерфейса, которые вызывают закрытые адреса или показывают их окна и страницы, и сверяет закрытые адреса с `CLOSED_ROUTES` сервера. Если новый выпуск Docmost добавит такое место, тест покраснеет: место надо спрятать при входе через Keycloak и внести в список.
 
 Вход по паролю остаётся как запасной вход владельца (`KEYCLOAK_ONLY=false`): пароль знает только владелец, заданный при первичной настройке, а пользователям из Keycloak модуль задаёт случайный пароль, которого никто не видит.
 

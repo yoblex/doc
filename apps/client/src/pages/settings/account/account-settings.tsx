@@ -7,9 +7,11 @@ import SettingsTitle from "@/components/settings/settings-title.tsx";
 import { useTranslation } from "react-i18next";
 import SessionList from "@/features/session/components/session-list";
 import { DocumentTitle } from "@/components/ui/document-title.tsx";
+import { useKeycloakAccounts } from "@/features/auth/hooks/use-keycloak-login.ts";
 
 export default function AccountSettings() {
   const { t } = useTranslation();
+  const keycloakAccounts = useKeycloakAccounts();
 
   return (
     <>
@@ -26,9 +28,9 @@ export default function AccountSettings() {
 
       <Divider my="lg" />
 
-      <ChangePassword />
+      {!keycloakAccounts && <ChangePassword />}
 
-      <Divider my="lg" />
+      {!keycloakAccounts && <Divider my="lg" />}
 
       <SessionList />
     </>

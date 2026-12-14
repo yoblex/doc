@@ -22,6 +22,7 @@ import { Error404 } from "@/components/ui/error-404.tsx";
 import React from "react";
 import { AuthLayout } from "./auth-layout.tsx";
 import KeycloakLogin from "./keycloak-login.tsx";
+import { useKeycloakAccounts } from "@/features/auth/hooks/use-keycloak-login.ts";
 
 const formSchema = z.object({
   email: z
@@ -34,6 +35,7 @@ type FormValues = z.infer<typeof formSchema>;
 export function LoginForm() {
   const { t } = useTranslation();
   const { signIn, isLoading } = useAuth();
+  const keycloakAccounts = useKeycloakAccounts();
   useRedirectIfAuthenticated();
   const {
     data,
@@ -109,6 +111,7 @@ export function LoginForm() {
                   {...form.getInputProps("password")}
                 />
 
+                {!keycloakAccounts && (
                 <Group justify="flex-end" mt="sm">
                   <Anchor
                     to={APP_ROUTE.AUTH.FORGOT_PASSWORD}
@@ -119,6 +122,7 @@ export function LoginForm() {
                     {t("Forgot your password?")}
                   </Anchor>
                 </Group>
+                )}
 
                 <Button type="submit" fullWidth mt="md" loading={isLoading}>
                   {t("Sign In")}

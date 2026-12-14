@@ -1,17 +1,15 @@
 import { useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Alert, Anchor, Button, Divider, Stack } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { getRedirectParam } from "@/lib/app-route.ts";
 import useCurrentUser from "@/features/user/hooks/use-current-user.ts";
+import {
+  KEYCLOAK_API as API,
+  useKeycloakConfig,
+} from "@/features/auth/hooks/use-keycloak-login.ts";
 
-const API = "/api/sso/keycloak";
 const AUTO_ATTEMPT_KEY = "docmost:keycloakAutoAttempt";
 const AUTO_ATTEMPT_TTL_MS = 5 * 60_000;
-
-type KeycloakConfig =
-  | { enabled: false }
-  | { enabled: true; label: string; only: boolean };
 
 // Keys are the failure codes the server puts into ?keycloak_error=.
 const FAILURE_MESSAGES: Record<string, string> = {
@@ -27,15 +25,6 @@ const FAILURE_MESSAGES: Record<string, string> = {
     "Пользователь Docmost с этой почтой привязан к другой учётке Keycloak. Обратитесь к администратору.",
   internal: "Ошибка на сервере Docmost, подробности в его журнале.",
 };
-
-async function fetchConfig(): Promise<KeycloakConfig> {
-  const response = await fetch(`${API}/config`, {
-    credentials: "same-origin",
-  });
-  if (!response.ok) return { enabled: false };
-  const body = await response.json();
-  return body.data as KeycloakConfig;
-}
 
 // A failed automatic trip to Keycloak must not turn into a redirect loop.
 function recentAutoAttempt(): boolean {
@@ -59,12 +48,7 @@ function markAutoAttempt(): boolean {
 }
 
 export default function KeycloakLogin() {
-  const { data: config } = useQuery({
-    queryKey: ["keycloak-login-config"],
-    queryFn: fetchConfig,
-    staleTime: Infinity,
-    retry: false,
-  });
+  const { data: config } = useKeycloakConfig();
   const { data: currentUser } = useCurrentUser();
   const autoRedirected = useRef(false);
 

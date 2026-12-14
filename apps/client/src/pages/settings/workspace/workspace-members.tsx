@@ -11,6 +11,7 @@ import { useAtom } from "jotai";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { DocumentTitle } from "@/components/ui/document-title.tsx";
 import { useWorkspaceInvitationsQuery } from "@/features/workspace/queries/workspace-query.ts";
+import { useKeycloakAccounts } from "@/features/auth/hooks/use-keycloak-login.ts";
 
 export default function WorkspaceMembers() {
   const { t } = useTranslation();
@@ -23,6 +24,7 @@ export default function WorkspaceMembers() {
   const [searchParams] = useSearchParams();
   const { isAdmin } = useUserRole();
   const navigate = useNavigate();
+  const keycloakAccounts = useKeycloakAccounts();
 
   useEffect(() => {
     const currentTab = searchParams.get("tab");
@@ -57,18 +59,18 @@ export default function WorkspaceMembers() {
               label: t("Members") + ` (${workspace?.memberCount})`,
               value: "members",
             },
-            {
+            ...(keycloakAccounts ? [] : [{
               label:
                 pendingCount === undefined
                   ? t("Pending")
                   : t("Pending") + ` (${pendingCount})`,
               value: "invites",
-            },
+            }]),
           ]}
           withItemsBorders={false}
         />
 
-        {isAdmin && <WorkspaceInviteModal />}
+        {isAdmin && !keycloakAccounts && <WorkspaceInviteModal />}
       </Group>
 
       <Space h="lg" />

@@ -46,6 +46,22 @@ export interface NamedGroup {
 }
 
 export const DEFAULT_REDIRECT = '/home';
+
+// Docmost addresses (POST, under /api) that make accounts or passwords.
+// With the module on, people come from Keycloak only, so these answer 404.
+// The password login stays: it is the owner's fallback (KEYCLOAK_ONLY=false).
+export const CLOSED_ROUTES = [
+  'auth/change-password',
+  'auth/forgot-password',
+  'auth/password-reset',
+  'auth/verify-token',
+  'workspace/invites/info',
+  'workspace/invites/create',
+  'workspace/invites/resend',
+  'workspace/invites/revoke',
+  'workspace/invites/accept',
+  'workspace/invites/link',
+] as const;
 const MAX_NAME_LENGTH = 50;
 const MAX_REDIRECT_LENGTH = 2048;
 

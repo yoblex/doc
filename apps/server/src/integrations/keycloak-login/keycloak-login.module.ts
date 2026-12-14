@@ -1,14 +1,26 @@
-import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
+import {
+  Logger,
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  OnApplicationBootstrap,
+  RequestMethod,
+} from '@nestjs/common';
 import { AuthModule } from '../../core/auth/auth.module';
 import { GroupModule } from '../../core/group/group.module';
 import { SessionModule } from '../../core/session/session.module';
 import { EnvironmentService } from '../environment/environment.service';
 import { KeycloakAccountRepo } from './keycloak-account.repo';
+import { KeycloakClosedRouteMiddleware } from './keycloak-closed-route.middleware';
 import {
   callbackUri,
   KeycloakLoginController,
 } from './keycloak-login.controller';
-import { readSettings, SettingsState } from './keycloak-login.policy';
+import {
+  CLOSED_ROUTES,
+  readSettings,
+  SettingsState,
+} from './keycloak-login.policy';
 import {
   KEYCLOAK_SETTINGS,
   KeycloakLoginService,
@@ -40,10 +52,19 @@ import { KEYCLOAK_OIDC, KeycloakOidc } from './keycloak-oidc';
     },
   ],
 })
-export class KeycloakLoginModule implements OnApplicationBootstrap {
+export class KeycloakLoginModule implements OnApplicationBootstrap, NestModule {
   private readonly logger = new Logger(KeycloakLoginModule.name);
 
   constructor(private readonly service: KeycloakLoginService) {}
+
+  configure(consumer: MiddlewareConsumer) {
+    if (!this.service.settings) return;
+    consumer
+      .apply(KeycloakClosedRouteMiddleware)
+      .forRoutes(
+        ...CLOSED_ROUTES.map((path) => ({ path, method: RequestMethod.POST })),
+      );
+  }
 
   // Not awaited: on a fresh database Docmost's own migrations may still be
   // running; the next module request repeats the step.
